@@ -131,14 +131,8 @@
                 flex-wrap: wrap;
                 margin-bottom: 22px;
             }
-            .brand-logo {
-                width: 44px; height: 44px;
-                align-self: center;
-                filter: drop-shadow(0 4px 12px rgba(var(--accent-rgb), .28));
-            }
             .greet { display: flex; flex-direction: column; gap: 4px; }
             .greet h1 { margin: 0; font-size: calc(28px * var(--fs)); font-weight: 700; letter-spacing: -.02em; }
-            .greet h1 b { color: var(--teal); font-weight: 700; }
             .greet .date { color: var(--muted); font-size: calc(14px * var(--fs)); text-transform: capitalize; }
             .headright { margin-left: auto; display: flex; flex-direction: column; align-items: flex-end; gap: 14px; }
             .headmain { display: flex; align-items: center; gap: 12px; }
@@ -166,7 +160,6 @@
             }
             .pill:hover { box-shadow: var(--shadow-hover); border-color: var(--teal-100); transform: translateY(-1px); }
             .pill svg { width: 17px; height: 17px; color: var(--teal); flex: 0 0 auto; }
-            .pill-logo { width: 17px; height: 17px; flex: 0 0 auto; object-fit: contain; }
             .pill-icon { width: 46px; height: 44px; padding: 0; justify-content: center; }
             .pill-icon svg { width: 19px; height: 19px; }
 
@@ -487,7 +480,6 @@
             @media (max-width: 560px) {
                 .wrap { padding: 18px 12px calc(24px + env(safe-area-inset-bottom)); }
                 header { margin-bottom: 14px; gap: 12px; align-items: center; }
-                .brand-logo { width: 36px; height: 36px; }
                 .greet h1 { font-size: calc(21px * var(--fs)); }
                 .greet .date { font-size: calc(12.5px * var(--fs)); }
                 .clock { font-size: calc(26px * var(--fs)); }
@@ -559,9 +551,8 @@
     <body class="theme-dev">
         <div class="wrap">
             <header>
-                <img class="brand-logo" src="../default128.png" data-brand-logo alt="Liczenie w pamięci" />
                 <div class="greet">
-                    <h1 id="greeting">Cześć, <b>Marcin</b></h1>
+                    <h1 id="greeting">Dzień dobry</h1>
                     <div class="date" id="date"></div>
                 </div>
                 <div class="headright">
@@ -573,7 +564,7 @@
                     </div>
                     <div class="headtools">
                         <a class="pill" href="../vim.html" title="Otwórz Vim (strona startowa)">
-                            <img class="pill-logo" src="../default128.png" data-brand-logo alt="" />
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9v11a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9"/></svg>
                             <span>Vim</span>
                         </a>
                         <a class="pill" href="../notes.html" title="Otwórz Notatki">
@@ -780,13 +771,6 @@
                     <button type="button" class="theme-opt" data-shape="square">Kwadratowe</button>
                 </div>
 
-                <label>Logo przeglądarki</label>
-                <div class="theme-opts" id="logoOpts">
-                    <button type="button" class="theme-opt" data-logo="firefox">Firefox</button>
-                    <button type="button" class="theme-opt" data-logo="chrome">Chrome</button>
-                    <button type="button" class="theme-opt" data-logo="none">Brak</button>
-                </div>
-
                 <label>Rozmiar tekstu</label>
                 <div class="theme-opts" id="fsOpts">
                     <button type="button" class="theme-opt" data-fs="normal">Normalny</button>
@@ -837,8 +821,7 @@
                 var d = new Date();
                 clockEl.textContent = pad(d.getHours()) + ":" + pad(d.getMinutes());
                 var h = d.getHours();
-                var g = h < 6 ? "Dobranoc" : h < 12 ? "Dzień dobry" : h < 18 ? "Cześć" : "Dobry wieczór";
-                greetEl.innerHTML = g + ", <b>Marcin</b>";
+                greetEl.textContent = h >= 5 && h < 18 ? "Dzień dobry" : "Dobry wieczór";
                 dateEl.textContent = d.toLocaleDateString("pl-PL", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
             }
             tick(); setInterval(tick, 15000);
@@ -1413,7 +1396,7 @@
             <div class="appsw-grid">
                 <a class="appsw-tile" data-match="/browser/vim.html" href="../vim.html">
                     <span class="appsw-num">1</span>
-                    <img src="../default128.png" data-brand-logo alt="" />
+                    <svg viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9v11a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9"/></svg>
                     <span class="appsw-lbl">Vim</span>
                 </a>
                 <a class="appsw-tile" data-match="/browser/notes.html" href="../notes.html">
@@ -1515,42 +1498,6 @@
                 var fab = document.getElementById("appswFab");
                 if (fab) fab.addEventListener("click", function (e) { e.preventDefault(); open(); });
                 tiles.forEach(function (t, i) { t.addEventListener("mouseenter", function () { setSel(i); }); });
-            })();
-        </script>
-        <script>
-            /* Logo przeglądarki — jedno ustawienie na wszystkie apki (klucz bez prefiksu apki).
-               Bez zapisanego wyboru logo idzie za przeglądarką, w której apka jest otwarta. */
-            (function () {
-                var KEY = "apps.brandLogo";
-                var SRC = { firefox: "../default128.png", chrome: "../chrome-dev.svg" };
-                function detected() {
-                    var ua = navigator.userAgent;
-                    return /Chrome\//.test(ua) && !/Firefox\//.test(ua) ? "chrome" : "firefox";
-                }
-                function current() {
-                    var v = null;
-                    try { v = localStorage.getItem(KEY); } catch (e) { }
-                    return SRC.hasOwnProperty(v) || v === "none" ? v : detected();
-                }
-                function apply() {
-                    var logo = current();
-                    // styl inline, a nie atrybut hidden: reguły z `display` w arkuszach (np. .brand-logo) przebiłyby [hidden]
-                    document.querySelectorAll("img[data-brand-logo]").forEach(function (img) {
-                        img.style.display = logo === "none" ? "none" : "";
-                        if (logo !== "none" && img.getAttribute("src") !== SRC[logo]) img.setAttribute("src", SRC[logo]);
-                    });
-                    document.querySelectorAll("#logoOpts .theme-opt").forEach(function (b) {
-                        b.classList.toggle("active", b.getAttribute("data-logo") === logo);
-                    });
-                }
-                document.querySelectorAll("#logoOpts .theme-opt").forEach(function (b) {
-                    b.addEventListener("click", function () {
-                        try { localStorage.setItem(KEY, b.getAttribute("data-logo")); } catch (e) { }
-                        apply();
-                    });
-                });
-                window.addEventListener("storage", function (e) { if (e.key === KEY || e.key === null) apply(); });
-                apply();
             })();
         </script>
     </body>
